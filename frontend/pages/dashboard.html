@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlumniCloud — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">Alumni<span>Cloud</span></div>
+
+    <nav>
+      <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+        <span class="nav-icon">⊞</span> Dashboard
+      </div>
+      <div class="nav-item" data-page="network" onclick="navigateTo('network')">
+        <span class="nav-icon">◎</span> Network
+      </div>
+      <div class="nav-item" data-page="events" onclick="navigateTo('events')">
+        <span class="nav-icon">◷</span> Events
+      </div>
+      <div class="nav-item" data-page="jobs" onclick="navigateTo('jobs')">
+        <span class="nav-icon">◈</span> Jobs
+      </div>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="user-tile">
+      <div class="user-avatar-sm" id="user-avatar">?</div>
+      <div>
+        <div class="user-name" id="user-name">Loading…</div>
+        <button class="sign-out-btn" onclick="handleSignOut()">Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ════════════════ DASHBOARD PAGE ════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Your alumni network at a glance</p>
+      </div>
+      <div class="page-body">
+        <div id="dash-content">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ NETWORK PAGE ════════════════ -->
+    <div class="page" id="page-network">
+      <div class="page-header">
+        <h1>Network</h1>
+        <p>Discover and connect with fellow alumni</p>
+      </div>
+      <div class="page-body">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            class="search-input"
+            type="text"
+            placeholder="Search by name, company, or skill… (press Enter)"
+            onkeydown="handleNetworkSearch(event)"
+          />
+        </div>
+        <div class="alumni-grid" id="alumni-grid">
+          <div class="spinner-wrap" style="grid-column:1/-1"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ EVENTS PAGE ════════════════ -->
+    <div class="page" id="page-events">
+      <div class="page-header">
+        <h1>Events</h1>
+        <p>Virtual and in-person alumni gatherings</p>
+      </div>
+      <div class="page-body">
+        <div class="toolbar">
+          <div class="filter-bar">
+            <button class="filter-btn active" data-type="all" onclick="filterEvents('all')">All</button>
+            <button class="filter-btn" data-type="virtual" onclick="filterEvents('virtual')">Virtual</button>
+            <button class="filter-btn" data-type="inperson" onclick="filterEvents('inperson')">In-Person</button>
+          </div>
+          <div style="flex:1"></div>
+          <button class="btn-primary" onclick="togglePostEvent()">+ Post Event</button>
+        </div>
+
+        <!-- Create Event Form -->
+        <div class="form-card hidden" id="post-event-form">
+          <div class="form-title">Post a New Event</div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Event Title *</label>
+              <input type="text" id="ev-title" placeholder="e.g. Bangalore Alumni Mixer 2025" />
+            </div>
+            <div class="form-group">
+              <label>Date *</label>
+              <input type="date" id="ev-date" />
+            </div>
+            <div class="form-group">
+              <label>Time</label>
+              <input type="time" id="ev-time" />
+            </div>
+            <div class="form-group">
+              <label>Location / Link</label>
+              <input type="text" id="ev-location" placeholder="e.g. The Leela, Bengaluru or Zoom link" />
+            </div>
+            <div class="form-group">
+              <label>Type *</label>
+              <select id="ev-type">
+                <option value="virtual">Virtual</option>
+                <option value="inperson">In-Person</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Capacity (optional)</label>
+              <input type="number" id="ev-capacity" placeholder="e.g. 100" min="1" />
+            </div>
+            <div class="form-group full">
+              <label>Description</label>
+              <textarea id="ev-desc" placeholder="What's the event about?"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancel" onclick="togglePostEvent()">Cancel</button>
+            <button class="btn-primary" onclick="submitEvent()">Post Event</button>
+          </div>
+        </div>
+
+        <div class="events-list" id="events-list">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ JOBS PAGE ════════════════ -->
+    <div class="page" id="page-jobs">
+      <div class="page-header">
+        <h1>Jobs</h1>
+        <p>Alumni-exclusive opportunities and referrals</p>
+      </div>
+      <div class="page-body">
+        <div class="toolbar">
+          <div class="search-wrap" style="flex:1;margin-bottom:0">
+            <span class="search-icon">🔍</span>
+            <input
+              class="search-input"
+              type="text"
+              placeholder="Search by title, company, or skill… (press Enter)"
+              onkeydown="handleJobSearch(event)"
+            />
+          </div>
+          <button class="btn-primary" onclick="togglePostJob()">+ Post Job</button>
+        </div>
+
+        <!-- Post Job Form -->
+        <div class="form-card hidden" id="post-job-form" style="margin-top:16px">
+          <div class="form-title">Post a Job Opening</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Job Title *</label>
+              <input type="text" id="job-title" placeholder="e.g. Senior Product Manager" />
+            </div>
+            <div class="form-group">
+              <label>Company *</label>
+              <input type="text" id="job-company" placeholder="e.g. Razorpay" />
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="job-location" placeholder="e.g. Bengaluru / Remote" />
+            </div>
+            <div class="form-group">
+              <label>Type *</label>
+              <select id="job-type">
+                <option value="full-time">Full-time</option>
+                <option value="part-time">Part-time</option>
+                <option value="contract">Contract</option>
+                <option value="internship">Internship</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Salary Range</label>
+              <input type="text" id="job-salary" placeholder="e.g. ₹30–50 LPA" />
+            </div>
+            <div class="form-group">
+              <label>Skills / Tags (comma-separated)</label>
+              <input type="text" id="job-tags" placeholder="e.g. React, Node.js, AWS" />
+            </div>
+            <div class="form-group full">
+              <label>Job Description</label>
+              <textarea id="job-desc" placeholder="Describe the role, responsibilities, and requirements…"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancel" onclick="togglePostJob()">Cancel</button>
+            <button class="btn-primary" onclick="submitJob()">Post Job</button>
+          </div>
+        </div>
+
+        <div class="jobs-list" id="jobs-list">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script type="module" src="../js/app.js"></script>
+</body>
+</html>
